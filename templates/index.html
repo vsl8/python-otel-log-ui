@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flask OpenTelemetry UI Sample</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem auto;
+      max-width: 900px;
+      padding: 0 1rem;
+      background: #f7f9fc;
+      color: #222;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      margin-top: 0.4rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .hint {
+      font-size: 13px;
+      color: #555;
+      margin-top: 0.4rem;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    button {
+      border: none;
+      background: #2563eb;
+      color: white;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: #166534;
+    }
+    .error {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    code {
+      background: #eef2ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Flask OpenTelemetry UI Sample</h1>
+    <p>
+      Use this form to send <strong>traces</strong>, <strong>logs</strong>, and
+      <strong>metrics</strong> to an OpenTelemetry Collector.
+    </p>
+
+    <form method="POST" action="/emit">
+      <label for="protocol">Transport Protocol</label>
+      <select id="protocol" name="protocol">
+        <option value="grpc" {% if form.protocol == "grpc" %}selected{% endif %}>gRPC</option>
+        <option value="http" {% if form.protocol == "http" %}selected{% endif %}>HTTP</option>
+      </select>
+      <div class="hint">
+        gRPC example: <code>localhost:4317</code><br />
+        HTTP example: <code>http://localhost:4318</code>
+      </div>
+
+      <label for="endpoint">Collector Endpoint</label>
+      <input
+        type="text"
+        id="endpoint"
+        name="endpoint"
+        value="{{ form.endpoint }}"
+        placeholder="localhost:4317 or http://localhost:4318"
+        required
+      />
+      <div class="hint">
+        For HTTP, the app automatically appends <code>/v1/traces</code>,
+        <code>/v1/logs</code>, and <code>/v1/metrics</code>.
+      </div>
+
+      <label for="message">Custom Message</label>
+      <textarea
+        id="message"
+        name="message"
+        placeholder="Enter your custom message here..."
+      >{{ form.message }}</textarea>
+
+      <div class="buttons">
+        <button type="submit" name="action" value="trace">Send Trace</button>
+        <button type="submit" name="action" value="log">Send Log</button>
+        <button type="submit" name="action" value="metric">Send Metric</button>
+        <button type="submit" name="action" value="all">Send All</button>
+      </div>
+    </form>
+
+    {% if result %}
+      <div class="result">{{ result }}</div>
+    {% endif %}
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>
